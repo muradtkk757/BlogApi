@@ -29,6 +29,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       AUTO_MIGRATE: "true"
+      SEED_DATA: "true"
       ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=blog_api;Username=postgres;Password=${POSTGRES_PASSWORD:-postgres}
 
 volumes:

@@ -114,7 +114,7 @@ Both Docker and local execution expose the API at **`http://localhost:5082`**.
 
 ### Option A: Run with Docker Compose (Recommended)
 
-Starts PostgreSQL 18, waits for database health, automatically runs EF Core migrations (`AUTO_MIGRATE=true`), and starts the API:
+Starts PostgreSQL 18, waits for database health, automatically runs EF Core migrations (`AUTO_MIGRATE=true`), seeds starter sample data (`SEED_DATA=true`: 3 users, 4 posts, 5 tags, 5 comments — only when empty), and starts the API:
 
 ```bash
 docker compose up --build
@@ -266,7 +266,7 @@ Həm Docker, həm də lokal rejimdə API **`http://localhost:5082`** ünvanında
 
 #### Variant A: Docker Compose ilə (Tövsiyə olunur)
 
-PostgreSQL 18-i başladır, bazanın hazır olmasını gözləyir, EF Core migration-larını avtomatik tətbiq edir (`AUTO_MIGRATE=true`) və API-ni işə salır:
+PostgreSQL 18-i başladır, bazanın hazır olmasını gözləyir, EF Core migration-larını avtomatik tətbiq edir (`AUTO_MIGRATE=true`), baza boşdursa nümunə məlumatları əlavə edir (`SEED_DATA=true`: 3 istifadəçi, 4 yazı, 5 tag, 5 şərh) və API-ni işə salır:
 
 ```bash
 docker compose up --build

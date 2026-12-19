@@ -25,7 +25,8 @@ public sealed class CustomWebApplicationFactory : WebApplicationFactory<Program>
             configBuilder.AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["ConnectionStrings:DefaultConnection"] = "Host=localhost;Database=unused_test_db;Username=postgres;Password=postgres",
-                ["AUTO_MIGRATE"] = "false"
+                ["AUTO_MIGRATE"] = "false",
+                ["SEED_DATA"] = "false"
             });
         });
 

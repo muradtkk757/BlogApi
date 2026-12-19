@@ -62,6 +62,19 @@ if (autoMigrate)
     }
 }
 
+var seedData = string.Equals(
+    builder.Configuration["SEED_DATA"] ?? builder.Configuration["SeedData"],
+    "true",
+    StringComparison.OrdinalIgnoreCase)
+    || app.Environment.IsDevelopment();
+
+if (seedData && !app.Environment.IsEnvironment("Testing"))
+{
+    using var scope = app.Services.CreateScope();
+    var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await DbSeeder.SeedAsync(dbContext);
+}
+
 app.UseMiddleware<GlobalExceptionMiddleware>();
 
 app.MapOpenApi();
