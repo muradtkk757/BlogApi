@@ -1,0 +1,250 @@
+{
+  "info": {
+    "name": "Relational Blog API (NV ProjectLab Task 4)",
+    "description": "Postman collection for testing Users -> Posts -> Comments and many-to-many Tags with FluentValidation and RFC 7807 ProblemDetails.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5082", "type": "string" },
+    { "key": "userId", "value": "", "type": "string" },
+    { "key": "postId", "value": "", "type": "string" },
+    { "key": "commentId", "value": "", "type": "string" },
+    { "key": "tagSlug", "value": "dotnet", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] }
+      }
+    },
+    {
+      "name": "Users - Create",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "  const data = pm.response.json();",
+              "  pm.collectionVariables.set('userId', data.id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"ada_lovelace\",\n  \"email\": \"ada@example.com\",\n  \"displayName\": \"Ada Lovelace\",\n  \"bio\": \"Mathematician and writer.\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/api/users", "host": ["{{baseUrl}}"], "path": ["api", "users"] }
+      }
+    },
+    {
+      "name": "Users - List All",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/api/users", "host": ["{{baseUrl}}"], "path": ["api", "users"] }
+      }
+    },
+    {
+      "name": "Users - Get By ID",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/api/users/{{userId}}", "host": ["{{baseUrl}}"], "path": ["api", "users", "{{userId}}"] }
+      }
+    },
+    {
+      "name": "Users - Update",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"displayName\": \"Ada King-Lovelace\",\n  \"bio\": \"Pioneer of computing.\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/api/users/{{userId}}", "host": ["{{baseUrl}}"], "path": ["api", "users", "{{userId}}"] }
+      }
+    },
+    {
+      "name": "Users - Get Posts By User",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/api/users/{{userId}}/posts", "host": ["{{baseUrl}}"], "path": ["api", "users", "{{userId}}", "posts"] }
+      }
+    },
+    {
+      "name": "Posts - Create (with Tags)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "  const data = pm.response.json();",
+              "  pm.collectionVariables.set('postId', data.id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"authorId\": \"{{userId}}\",\n  \"title\": \"Building Relational APIs with EF Core\",\n  \"content\": \"This article covers modeling Users, Posts, Comments, and Tags in PostgreSQL.\",\n  \"status\": \"Published\",\n  \"tags\": [\"dotnet\", \"postgresql\", \"ef core\"]\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/api/posts", "host": ["{{baseUrl}}"], "path": ["api", "posts"] }
+      }
+    },
+    {
+      "name": "Posts - List (Filtered & Paged)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/posts?tag={{tagSlug}}&status=Published&page=1&pageSize=10",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "posts"],
+          "query": [
+            { "key": "tag", "value": "{{tagSlug}}" },
+            { "key": "status", "value": "Published" },
+            { "key": "page", "value": "1" },
+            { "key": "pageSize", "value": "10" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Posts - Get Detail",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/api/posts/{{postId}}", "host": ["{{baseUrl}}"], "path": ["api", "posts", "{{postId}}"] }
+      }
+    },
+    {
+      "name": "Posts - Update",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Building Relational APIs with EF Core 10\",\n  \"content\": \"Updated content covering FluentValidation and RFC 7807 error handling.\",\n  \"status\": \"Published\",\n  \"tags\": [\"dotnet\", \"validation\"]\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/api/posts/{{postId}}", "host": ["{{baseUrl}}"], "path": ["api", "posts", "{{postId}}"] }
+      }
+    },
+    {
+      "name": "Comments - Create on Post",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "  const data = pm.response.json();",
+              "  pm.collectionVariables.set('commentId', data.id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"authorId\": \"{{userId}}\",\n  \"body\": \"Great breakdown of relational modeling!\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/api/posts/{{postId}}/comments", "host": ["{{baseUrl}}"], "path": ["api", "posts", "{{postId}}", "comments"] }
+      }
+    },
+    {
+      "name": "Comments - List by Post",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/api/posts/{{postId}}/comments", "host": ["{{baseUrl}}"], "path": ["api", "posts", "{{postId}}", "comments"] }
+      }
+    },
+    {
+      "name": "Comments - Update",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"body\": \"Updated comment body with extra details.\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/api/comments/{{commentId}}", "host": ["{{baseUrl}}"], "path": ["api", "comments", "{{commentId}}"] }
+      }
+    },
+    {
+      "name": "Tags - Create",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "  const data = pm.response.json();",
+              "  pm.collectionVariables.set('tagSlug', data.slug);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Backend Architecture\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/api/tags", "host": ["{{baseUrl}}"], "path": ["api", "tags"] }
+      }
+    },
+    {
+      "name": "Tags - List All",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/api/tags", "host": ["{{baseUrl}}"], "path": ["api", "tags"] }
+      }
+    },
+    {
+      "name": "Tags - Get Posts by Slug",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/api/tags/{{tagSlug}}/posts", "host": ["{{baseUrl}}"], "path": ["api", "tags", "{{tagSlug}}", "posts"] }
+      }
+    },
+    {
+      "name": "Comments - Delete",
+      "request": {
+        "method": "DELETE",
+        "url": { "raw": "{{baseUrl}}/api/comments/{{commentId}}", "host": ["{{baseUrl}}"], "path": ["api", "comments", "{{commentId}}"] }
+      }
+    },
+    {
+      "name": "Posts - Delete",
+      "request": {
+        "method": "DELETE",
+        "url": { "raw": "{{baseUrl}}/api/posts/{{postId}}", "host": ["{{baseUrl}}"], "path": ["api", "posts", "{{postId}}"] }
+      }
+    },
+    {
+      "name": "Users - Delete (Cascades)",
+      "request": {
+        "method": "DELETE",
+        "url": { "raw": "{{baseUrl}}/api/users/{{userId}}", "host": ["{{baseUrl}}"], "path": ["api", "users", "{{userId}}"] }
+      }
+    }
+  ]
+}
